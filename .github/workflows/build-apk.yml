@@ -87,6 +87,16 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" --install "platform-tools" "platforms;android-33" "build-tools;33.0.2" "ndk;25.1.8937393"
           test -f "$ANDROIDNDK/source.properties"
+          test -x "$ANDROIDSDK/build-tools/33.0.2/aidl"
+
+      - name: Apuntar Buildozer al SDK y NDK del runner
+        run: |
+          # Buildozer ignora ANDROIDSDK/ANDROIDNDK: hay que ponerlos en el spec
+          sed -i '/^android\.\(sdk_path\|ndk_path\)/d' buildozer.spec
+          sed -i "/^\[app\]/a android.sdk_path = $ANDROIDSDK" buildozer.spec
+          sed -i "/^\[app\]/a android.ndk_path = $ANDROIDNDK" buildozer.spec
+          echo "--- buildozer.spec (rutas) ---"
+          grep -nE "sdk_path|ndk_path|source_dir|skip_update" buildozer.spec
 
       - name: Cache de Buildozer
         uses: actions/cache@v4
