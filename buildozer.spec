@@ -18,10 +18,12 @@ icon.filename = %(source.dir)s/assets/img/asistente/colegio.png
 # Solo internet. La app no pide cámara, contactos, ubicación ni almacenamiento.
 android.permissions = INTERNET
 android.api = 33
+android.minapi = 24
+android.sdk = 34
+android.ndk =25b
 android.build_tools_version = 34.0.0
 p4a.branch = v2024.01.21
-android.minapi = 24
-android.ndk = 25b
+p4a.fork = kivy
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
 # Seguridad: que Android NO copie los datos de la app (token de sesión) a copias de seguridad en la nube
