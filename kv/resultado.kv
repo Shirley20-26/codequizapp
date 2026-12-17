@@ -1,0 +1,108 @@
+<PantallaResultado>:
+    name: 'resultado'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(24)
+        spacing: dp(8)
+
+        Label:
+            text: root.titulo
+            font_size: sp(30)
+            bold: True
+            color: root.color_titulo
+
+        Label:
+            text: root.texto_record
+            font_size: sp(22)
+            bold: True
+            color: root.color_titulo
+            size_hint_y: None
+            height: dp(30) if root.texto_record else 0
+
+        Label:
+            text: root.detalle
+            font_size: sp(20)
+            color: root.color_texto
+
+        Label:
+            text: root.racha_texto
+            font_size: sp(20)
+            bold: True
+            color: root.color_titulo
+
+        # Medalla dibujada (solo si el nivel está superado)
+        MedallaIcono:
+            source: root.icono_medalla
+            color: root.color_medalla
+            borde: root.color_borde
+            size: (dp(110), dp(110)) if root.hay_medalla else (0, 0)
+            opacity: 1 if root.hay_medalla else 0
+            pos_hint: {'center_x': 0.5}
+
+        Label:
+            text: root.texto_medalla if root.hay_medalla else ''
+            bold: True
+            font_size: sp(16)
+            color: root.color_titulo
+            size_hint_y: None
+            height: dp(26)
+
+        Label:
+            text: root.invitacion
+            font_size: sp(16)
+            color: root.color_texto
+            text_size: self.width, None
+            halign: 'center'
+
+        Label:
+            text: root.estado_guardado
+            font_size: sp(13)
+            color: root.color_texto
+            text_size: self.width, None
+            halign: 'center'
+            size_hint_y: None
+            height: self.texture_size[1] + dp(6)
+
+        BotonPrincipal:
+            text: 'Registrarme'
+            height: dp(54) if root.es_invitado else 0
+            opacity: 1 if root.es_invitado else 0
+            disabled: not root.es_invitado
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.ir_a_registro()
+
+        BotonPrincipal:
+            text: 'Siguiente nivel'
+            height: dp(54) if root.hay_siguiente else 0
+            opacity: 1 if root.hay_siguiente else 0
+            disabled: not root.hay_siguiente
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.siguiente_nivel()
+
+        BotonSecundario:
+            text: 'Jugar otra vez'
+            height: dp(46)
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.jugar_otra_vez()
+
+        BotonSecundario:
+            text: 'Volver a los niveles'
+            height: dp(46)
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.volver()

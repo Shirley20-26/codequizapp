@@ -1,0 +1,84 @@
+<PantallaAdminJugador>:
+    name: 'admin_jugador'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(20)
+        spacing: dp(10)
+
+        ScrollView:
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(14)
+
+                Label:
+                    text: root.info
+                    markup: True
+                    font_size: sp(17)
+                    color: root.color_titulo
+                    text_size: self.width, None
+                    halign: 'left'
+                    size_hint_y: None
+                    height: self.texture_size[1] + dp(10)
+
+                Label:
+                    text: 'Avance'
+                    bold: True
+                    font_size: sp(18)
+                    color: root.color_titulo
+                    text_size: self.width, None
+                    halign: 'left'
+                    size_hint_y: None
+                    height: dp(28)
+
+                Label:
+                    text: root.avance
+                    markup: True
+                    font_size: sp(15)
+                    color: root.color_texto
+                    text_size: self.width, None
+                    halign: 'left'
+                    size_hint_y: None
+                    height: self.texture_size[1] + dp(10)
+
+        Label:
+            text: root.estado
+            font_size: sp(14)
+            color: root.color_texto
+            text_size: self.width, None
+            halign: 'center'
+            size_hint_y: None
+            height: self.texture_size[1] + dp(6)
+
+        BotonPrincipal:
+            text: root.texto_bloqueo
+            height: dp(48)
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.alternar_bloqueo()
+
+        BotonSecundario:
+            text: 'Enviar correo para cambiar contraseña'
+            height: dp(48)
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.restablecer()
+
+        BotonSecundario:
+            text: 'Volver'
+            height: dp(44)
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.volver()

@@ -1,0 +1,74 @@
+<PantallaLogin>:
+    name: 'login'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(24)
+        spacing: dp(12)
+
+        Widget:
+            size_hint_y: 0.1
+
+        Label:
+            text: '[b]Iniciar sesión[/b]'
+            markup: True
+            font_size: sp(28)
+            color: root.color_titulo
+            size_hint_y: None
+            height: dp(60)
+
+        CampoTexto:
+            id: in_correo
+            hint_text: 'Correo'
+            input_type: 'mail'
+
+        CampoClave:
+            id: in_clave
+            hint_text: 'Contraseña'
+
+        EtiquetaError:
+            id: lbl_error
+            text: ''
+            color: root.color_error
+
+        BotonPrincipal:
+            text: 'Entrando...' if root.ocupado else 'Entrar'
+            disabled: root.ocupado
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.entrar()
+
+        BotonSecundario:
+            text: 'Olvidé mi contraseña'
+            height: dp(42)
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.ir_a_recuperar()
+
+        BotonSecundario:
+            text: 'Crear una cuenta'
+            height: dp(42)
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.ir_a_registro()
+
+        BotonSecundario:
+            text: 'Volver'
+            height: dp(42)
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.volver()
+
+        Widget:
+            size_hint_y: 0.1

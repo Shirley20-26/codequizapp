@@ -1,0 +1,147 @@
+<PantallaAdminEditar>:
+    name: 'admin_editar'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(20)
+        spacing: dp(8)
+
+        Label:
+            text: root.titulo
+            bold: True
+            font_size: sp(22)
+            color: root.color_titulo
+            size_hint_y: None
+            height: dp(40)
+
+        ScrollView:
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(4)
+                padding: [0, 0, 0, dp(16)]
+
+                EtiquetaCampo:
+                    text: 'Pregunta'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_pregunta
+                    multiline: True
+                    height: dp(90)
+                EtiquetaCampo:
+                    text: 'Opción A'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_op0
+                EtiquetaCampo:
+                    text: 'Por qué la opción A (obligatorio solo en Universidad)'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_pq0
+                    multiline: True
+                    height: dp(64)
+                EtiquetaCampo:
+                    text: 'Opción B'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_op1
+                EtiquetaCampo:
+                    text: 'Por qué la opción B (obligatorio solo en Universidad)'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_pq1
+                    multiline: True
+                    height: dp(64)
+                EtiquetaCampo:
+                    text: 'Opción C'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_op2
+                EtiquetaCampo:
+                    text: 'Por qué la opción C (obligatorio solo en Universidad)'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_pq2
+                    multiline: True
+                    height: dp(64)
+                EtiquetaCampo:
+                    text: 'Opción D'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_op3
+                EtiquetaCampo:
+                    text: 'Por qué la opción D (obligatorio solo en Universidad)'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_pq3
+                    multiline: True
+                    height: dp(64)
+                EtiquetaCampo:
+                    text: 'Opción correcta'
+                    color: root.color_texto
+                SelectorAdmin:
+                    id: sp_correcta
+                    text: 'A'
+                    values: ['A', 'B', 'C', 'D']
+                EtiquetaCampo:
+                    text: 'Explicación (definición)'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_explicacion
+                    multiline: True
+                    height: dp(90)
+                EtiquetaCampo:
+                    text: 'Fuente'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_fuente
+                    hint_text: 'Libro, página web, institución...'
+                EtiquetaCampo:
+                    text: 'Imagen (opcional)'
+                    color: root.color_texto
+                CampoTexto:
+                    id: f_imagen
+                    hint_text: 'colegio/hw_chip.png'
+
+        Label:
+            text: root.estado
+            font_size: sp(13)
+            color: root.color_texto
+            text_size: self.width, None
+            halign: 'center'
+            size_hint_y: None
+            height: self.texture_size[1] + dp(6)
+
+        BotonPrincipal:
+            text: 'Guardar'
+            height: dp(46)
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.guardar()
+
+        BotonSecundario:
+            text: root.texto_eliminar
+            height: dp(44) if root.texto_eliminar else 0
+            opacity: 1 if root.texto_eliminar else 0
+            disabled: not root.texto_eliminar
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.eliminar()
+
+        BotonSecundario:
+            text: 'Cancelar'
+            height: dp(42)
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.volver()

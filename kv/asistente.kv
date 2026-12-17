@@ -1,0 +1,72 @@
+<PantallaAsistente>:
+    name: 'asistente'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(14)
+        spacing: dp(8)
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            spacing: dp(8)
+            BotonSecundario:
+                text: 'Volver'
+                size_hint_x: None
+                width: dp(100)
+                background_color: root.color_boton2
+                color: root.color_texto_boton2
+                borde_color: root.color_borde_boton2
+                on_release: root.volver()
+            Label:
+                text: root.titulo
+                bold: True
+                font_size: sp(22)
+                color: root.color_titulo
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+
+        ScrollView:
+            id: scroll
+            do_scroll_x: False
+            BoxLayout:
+                id: lista
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(8)
+                padding: [0, dp(4)]
+
+        Label:
+            text: root.estado
+            font_size: sp(12)
+            color: root.color_texto
+            size_hint_y: None
+            height: dp(20)
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            spacing: dp(8)
+            CampoTexto:
+                id: entrada
+                hint_text: 'Escribe tu pregunta aquí...'
+                height: dp(50)
+                on_text: root.limitar()
+                on_text_validate: root.enviar()
+            BotonPrincipal:
+                text: 'Enviar'
+                size_hint_x: None
+                width: dp(92)
+                background_color: root.color_boton
+                color: root.color_texto_boton
+                borde_color: root.color_borde_boton
+                on_release: root.enviar()

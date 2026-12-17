@@ -1,0 +1,48 @@
+<PantallaAdminResumen>:
+    name: 'admin_resumen'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(20)
+        spacing: dp(12)
+
+        Label:
+            text: 'Resumen y estadísticas'
+            bold: True
+            font_size: sp(24)
+            color: root.color_titulo
+            size_hint_y: None
+            height: dp(50)
+
+        ScrollView:
+            Label:
+                text: root.texto
+                markup: True
+                font_size: sp(17)
+                color: root.color_texto
+                text_size: self.width, None
+                halign: 'left'
+                valign: 'top'
+                size_hint_y: None
+                height: self.texture_size[1] + dp(20)
+
+        BotonPrincipal:
+            text: 'Actualizar'
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.actualizar()
+
+        BotonSecundario:
+            text: 'Volver'
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.volver()

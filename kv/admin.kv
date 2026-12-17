@@ -1,0 +1,64 @@
+<PantallaAdmin>:
+    name: 'admin'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(24)
+        spacing: dp(14)
+
+        Label:
+            text: 'Panel de administrador'
+            bold: True
+            font_size: sp(28)
+            color: root.color_titulo
+            text_size: self.width, None
+            halign: 'center'
+            size_hint_y: None
+            height: dp(80)
+
+        Label:
+            text: root.saludo
+            font_size: sp(16)
+            color: root.color_texto
+            size_hint_y: None
+            height: dp(26)
+
+        Widget:
+            size_hint_y: 0.1
+
+        BotonPrincipal:
+            text: 'Resumen y estadísticas'
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.ir('admin_resumen')
+
+        BotonPrincipal:
+            text: 'Jugadores'
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.ir('admin_jugadores')
+
+        BotonPrincipal:
+            text: 'Preguntas'
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.ir('admin_preguntas')
+
+        Widget:
+
+        BotonSecundario:
+            text: 'Volver al menú'
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.volver()

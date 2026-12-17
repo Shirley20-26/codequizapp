@@ -1,0 +1,59 @@
+<PantallaInicio>:
+    name: 'inicio'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(28)
+        spacing: dp(14)
+
+        Widget:
+            size_hint_y: 0.15
+
+        Label:
+            text: '[b]Code[color=#38BDF8]Quiz[/color][/b]'
+            markup: True
+            font_size: sp(48)
+            color: root.color_titulo
+
+        Label:
+            text: 'Aprende informática jugando'
+            font_size: sp(18)
+            color: root.color_texto
+            size_hint_y: None
+            height: dp(40)
+
+        Label:
+            text: root.aviso
+            font_size: sp(13)
+            color: root.color_error
+            text_size: self.width, None
+            halign: 'center'
+            size_hint_y: None
+            height: self.texture_size[1] + dp(6)
+
+        Widget:
+            size_hint_y: 0.2
+
+        BotonPrincipal:
+            text: 'Jugar como invitado'
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.jugar_como_invitado()
+
+        BotonSecundario:
+            text: 'Ya tengo cuenta'
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.ir_a_login()
+
+        Widget:
+            size_hint_y: 0.2

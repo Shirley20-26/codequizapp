@@ -1,0 +1,85 @@
+<PantallaMenu>:
+    name: 'menu'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(24)
+        spacing: dp(12)
+
+        Label:
+            text: root.etapa_titulo
+            bold: True
+            font_size: sp(44)
+            color: root.color_titulo
+            size_hint_y: None
+            height: dp(90)
+
+        Tarjeta:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: self.minimum_height
+            padding: dp(16)
+            spacing: dp(4)
+            fondo: root.color_tarjeta
+            borde: root.color_borde
+
+            Label:
+                text: root.saludo
+                bold: True
+                font_size: sp(22)
+                color: root.color_titulo
+                size_hint_y: None
+                height: dp(36)
+
+            Label:
+                text: root.resumen
+                bold: True
+                font_size: sp(18)
+                color: root.color_texto
+                size_hint_y: None
+                height: dp(30)
+
+            Label:
+                text: root.aviso
+                font_size: sp(13)
+                color: root.color_texto
+                text_size: self.width, None
+                halign: 'center'
+                size_hint_y: None
+                height: self.texture_size[1] + dp(6)
+
+        Widget:
+
+        BotonPrincipal:
+            text: 'Jugar'
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.jugar()
+
+        BotonSecundario:
+            text: 'Panel de administrador'
+            height: dp(50) if root.es_admin else 0
+            opacity: 1 if root.es_admin else 0
+            disabled: not root.es_admin
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.abrir_admin()
+
+        BotonSecundario:
+            text: 'Cerrar sesión'
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.cerrar_sesion()
+
+        Widget:
+            size_hint_y: 0.1

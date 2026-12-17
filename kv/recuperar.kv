@@ -1,0 +1,60 @@
+<PantallaRecuperar>:
+    name: 'recuperar'
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+            texture: root.textura_fondo
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(24)
+        spacing: dp(10)
+
+        Label:
+            text: '[b]Olvidé mi contraseña[/b]'
+            markup: True
+            font_size: sp(26)
+            color: root.color_titulo
+            size_hint_y: None
+            height: dp(50)
+
+        Label:
+            text: 'Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.'
+            font_size: sp(14)
+            color: root.color_texto
+            text_size: self.width, None
+            halign: 'center'
+            size_hint_y: None
+            height: dp(56)
+
+        CampoTexto:
+            id: in_correo
+            hint_text: 'Correo'
+            input_type: 'mail'
+
+        EtiquetaError:
+            id: lbl_error
+            text: ''
+            height: dp(60)
+            color: root.color_titulo if root.mensaje_ok else root.color_error
+
+        BotonPrincipal:
+            text: 'Enviando...' if root.ocupado else 'Enviar enlace'
+            disabled: root.ocupado
+            background_color: root.color_boton
+            color: root.color_texto_boton
+            borde_color: root.color_borde_boton
+            on_release: root.enviar()
+
+        BotonSecundario:
+            text: 'Volver'
+            height: dp(42)
+            background_color: root.color_boton2
+            color: root.color_texto_boton2
+            borde_color: root.color_borde_boton2
+            on_release: root.volver()
+
+        Widget:
