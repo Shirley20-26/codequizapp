@@ -19,6 +19,7 @@ icon.filename = %(source.dir)s/assets/img/asistente/colegio.png
 android.permissions = INTERNET
 android.api = 33
 android.build_tools_version = 34.0.0
+p4a.branch = v2024.01.21
 android.minapi = 24
 android.ndk = 25b
 android.archs = arm64-v8a, armeabi-v7a
