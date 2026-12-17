@@ -1,0 +1,118 @@
+rules_version = '2';
+
+// Reglas de seguridad de CodeQuiz. Se pegan en Firebase > Firestore > Reglas > Publicar.
+// Idea central: cada estudiante SOLO puede leer y escribir SUS datos. Las preguntas las lee
+// cualquiera, pero solo un administrador (documento en /admins/{uid}) puede cambiarlas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function iniciado() { return request.auth != null; }
+    function esDueno(uid) { return iniciado() && request.auth.uid == uid; }
+    function esAdmin() {
+      return iniciado() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    // Todo lo que no esté permitido arriba queda PROHIBIDO por defecto.
+    // Topes: el máximo real de puntos por etapa es 4 800 (Universidad) y de medallas 96; aquí hay margen.
+    // ¿Esta cuenta está bloqueada por un administrador? (campo 'bloqueado' en su perfil)
+    function bloqueada(uid) {
+      return get(/databases/$(database)/documents/usuarios/$(uid)).data.get('bloqueado', false) == true;
+    }
+    function soloCampos(lista) { return request.resource.data.keys().hasOnly(lista); }
+
+    // ---------- Perfil
+    match /usuarios/{uid} {
+      allow read: if esDueno(uid) || esAdmin();
+
+      allow create: if esDueno(uid)
+        && soloCampos(['correo', 'nombre', 'fecha_nacimiento', 'etapa', 'puntos', 'medallas', 'rol', 'creado'])
+        && request.resource.data.correo.lower() == request.auth.token.email.lower()
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 3 && request.resource.data.nombre.size() <= 20
+        && request.resource.data.fecha_nacimiento is string
+        && request.resource.data.fecha_nacimiento.size() == 10
+        && request.resource.data.etapa in ['escuela', 'colegio', 'universidad']
+        && request.resource.data.puntos == 0
+        && request.resource.data.medallas == 0
+        && request.resource.data.rol == 'estudiante';
+
+      // El dueño solo cambia sus totales, y solo hacia arriba (con topes razonables) y si no está bloqueado.
+      // Un administrador solo puede bloquear/desbloquear a OTRA persona (campos 'bloqueado' y 'motivo_bloqueo').
+      allow update: if (esDueno(uid) && !bloqueada(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['puntos', 'medallas'])
+          && request.resource.data.puntos is int
+          && request.resource.data.puntos >= resource.data.puntos
+          && request.resource.data.puntos <= 20000
+          && request.resource.data.medallas is int
+          && request.resource.data.medallas >= resource.data.medallas
+          && request.resource.data.medallas <= 150)
+        || (esAdmin() && request.auth.uid != uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bloqueado', 'motivo_bloqueo'])
+          && request.resource.data.bloqueado is bool
+          && request.resource.data.motivo_bloqueo is string
+          && request.resource.data.motivo_bloqueo.size() <= 120);
+
+      allow delete: if false;
+
+      // ---------- Progreso por nivel
+      match /progreso/{docId} {
+        allow read: if esDueno(uid) || esAdmin();
+        allow create, update: if esDueno(uid) && !bloqueada(uid)
+          && soloCampos(['fase', 'carrera', 'tema', 'nivel', 'mejor_puntaje', 'mejor_aciertos',
+                         'intentos', 'superado', 'vistas'])
+          && request.resource.data.fase in ['escuela', 'colegio', 'universidad']
+          && request.resource.data.carrera is string && request.resource.data.carrera.size() <= 40
+          && request.resource.data.tema is string && request.resource.data.tema.size() <= 80
+          && request.resource.data.nivel is int && request.resource.data.nivel >= 1 && request.resource.data.nivel <= 10
+          && request.resource.data.mejor_puntaje is int
+          && request.resource.data.mejor_puntaje >= 0 && request.resource.data.mejor_puntaje <= 500
+          && request.resource.data.mejor_aciertos is int
+          && request.resource.data.mejor_aciertos >= 0 && request.resource.data.mejor_aciertos <= 10
+          && request.resource.data.intentos is int && request.resource.data.intentos >= 0
+          && request.resource.data.superado in [0, 1]
+          && request.resource.data.vistas is list && request.resource.data.vistas.size() <= 300;
+        allow delete: if false;
+      }
+    }
+
+    // ---------- Preguntas: las lee cualquiera (también el invitado); las edita solo un admin
+    match /preguntas/{id} {
+      allow read: if true;
+      allow create, update: if esAdmin()
+        && request.resource.data.keys().hasAll(['id', 'etapa', 'carrera', 'tema', 'nivel', 'pregunta', 'opciones',
+                                                 'correcta', 'explicacion', 'fuente'])
+        && request.resource.data.opciones is list && request.resource.data.opciones.size() == 4
+        && request.resource.data.correcta in [0, 1, 2, 3]
+        && request.resource.data.etapa in ['escuela', 'colegio', 'universidad'];
+      allow delete: if esAdmin();
+    }
+
+    // ---------- Entradas como invitado: contador por día. Cualquiera puede SUMAR 1; solo un administrador lo lee.
+    // (No se guarda ningún dato de la persona; el único riesgo es que alguien infle el número, nunca ver datos.)
+    match /estadisticas_invitados/{dia} {
+      allow read: if esAdmin();
+      allow create: if dia.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['total']) && request.resource.data.total == 1;
+      allow update: if request.resource.data.keys().hasOnly(['total'])
+        && request.resource.data.total == resource.data.total + 1;
+      allow delete: if false;
+    }
+
+    // ---------- Registro de acciones de los administradores: solo se agrega (nadie lo edita ni lo borra)
+    match /auditoria/{id} {
+      allow read: if esAdmin();
+      allow create: if esAdmin() && request.resource.data.admin == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ---------- Uso del asistente (contadores anti-abuso): solo los toca el servidor, nunca la app
+    match /asistente_uso/{uid} {
+      allow read, write: if false;
+    }
+
+    // ---------- Administradores: se crean A MANO desde la consola de Firebase
+    match /admins/{uid} {
+      allow read: if esDueno(uid);
+      allow write: if false;
+    }
+  }
+}

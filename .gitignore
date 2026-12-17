@@ -1,0 +1,20 @@
+# Entorno virtual y archivos temporales de Python
+venv/
+__pycache__/
+*.pyc
+
+# Claves y datos locales: NUNCA se suben
+config_local.json
+sesion.json
+pendientes_*.json
+*.db
+*.migrado
+errores.log
+
+# Compilación del APK (Fase 6)
+.buildozer/
+bin/
+
+# Editores
+.vscode/
+.idea/
