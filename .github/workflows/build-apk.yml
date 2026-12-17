@@ -48,6 +48,26 @@ jobs:
           restore-keys: |
             buildozer-${{ runner.os }}-
 
+                  - name: Pre-descargar freetype desde un espejo fiable
+         run: |
+          mkdir -p ~/.buildozer/android/packages/freetype
+          FT=freetype-2.14.1.tar.gz
+          for URL in \
+            "https://downloads.sourceforge.net/project/freetype/freetype2/2.14.1/$FT" \
+            "https://sourceforge.net/projects/freetype/files/freetype2/2.14.1/$FT/download" \
+            "https://download.savannah.gnu.org/releases/freetype/$FT" \
+            "https://mirrors.dotsrc.org/nongnu/freetype/$FT"; do
+            echo ">>> Probando $URL"
+            if curl -fL --retry 3 --retry-delay 5 -o "/tmp/$FT" "$URL" \
+               && tar -tzf "/tmp/$FT" > /dev/null 2>&1; then
+              echo "Descarga correcta"
+              break
+            fi
+            rm -f "/tmp/$FT"
+          done
+          test -f "/tmp/$FT" || { echo "No se pudo bajar freetype"; exit 1; }
+          cp "/tmp/$FT" ~/.buildozer/android/packages/freetype/
+
       - name: Build APK (con reintentos)
         run: |
           for i in 1 2 3; do
@@ -64,4 +84,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: codequiz-apk
+
+          
           path: bin/*.apk
