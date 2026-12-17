@@ -9,7 +9,7 @@ source.exclude_patterns = LEEME*, *.md, firestore.rules, config_ejemplo.json, re
 version = 1.0.0
 
 # sqlite3: la app lo importa para migrar una base vieja; certifi+openssl: conexión segura con Firebase
-requirements = python3,kivy==2.3.0,pillow,certifi,openssl,sqlite3
+requirements = python3==3.10.5,kivy==2.3.1,pillow,certifi,openssl,sqlite3
 
 orientation = portrait
 fullscreen = 0
