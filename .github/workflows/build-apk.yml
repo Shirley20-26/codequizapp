@@ -8,28 +8,59 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
+    timeout-minutes: 60
 
-      - name: Set up Python
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Desactivar IPv6 (evita "Network is unreachable")
+        run: |
+          sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
+          sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
+          sudo sysctl -w net.ipv6.conf.lo.disable_ipv6=1
+
+      - name: Instalar Python 3.10
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: "3.10"
 
-      - name: Install dependencies
+      - name: Instalar dependencias del sistema
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
-          python -m pip install --upgrade "pip==23.3.2" "setuptools<70" wheel
-          pip install buildozer==1.5.0 cython==0.29.36
+          sudo apt-get install -y \
+            git zip unzip openjdk-17-jdk autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake \
+            libffi-dev libssl-dev build-essential ccache
 
-      - name: Build APK
+      - name: Instalar Buildozer y Cython
         run: |
-          rm -rf ~/.buildozer/android/platform/build-*/build/venv
-          rm -rf .buildozer/android/platform/build-*/build/venv
-          yes | buildozer -v android debug
+          python -m pip install --upgrade pip
+          pip install buildozer "cython<3" virtualenv
 
-      - name: Upload APK
+      - name: Cache de Buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            .buildozer
+            ~/.buildozer
+          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-${{ runner.os }}-
+
+      - name: Build APK (con reintentos)
+        run: |
+          for i in 1 2 3; do
+            echo ">>> Intento $i de 3"
+            if yes | buildozer -v android debug; then
+              exit 0
+            fi
+            echo "Fallo el intento $i, reintentando en 20s..."
+            sleep 20
+          done
+          exit 1
+
+      - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
           name: codequiz-apk
