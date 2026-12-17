@@ -14,7 +14,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Desactivar IPv6 (evita "Network is unreachable")
+      - name: Desactivar IPv6
         run: |
           sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
           sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
@@ -28,10 +28,7 @@ jobs:
       - name: Instalar dependencias del sistema
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake \
-            libffi-dev libssl-dev build-essential ccache
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev build-essential ccache
 
       - name: Instalar Buildozer y Cython
         run: |
@@ -48,42 +45,51 @@ jobs:
           restore-keys: |
             buildozer-${{ runner.os }}-
 
-                  - name: Pre-descargar freetype desde un espejo fiable
-         run: |
-          mkdir -p ~/.buildozer/android/packages/freetype
+      - name: Pre-descargar freetype desde un espejo fiable
+        run: |
           FT=freetype-2.14.1.tar.gz
-          for URL in \
-            "https://downloads.sourceforge.net/project/freetype/freetype2/2.14.1/$FT" \
-            "https://sourceforge.net/projects/freetype/files/freetype2/2.14.1/$FT/download" \
-            "https://download.savannah.gnu.org/releases/freetype/$FT" \
-            "https://mirrors.dotsrc.org/nongnu/freetype/$FT"; do
+          URLS="https://downloads.sourceforge.net/project/freetype/freetype2/2.14.1/$FT https://sourceforge.net/projects/freetype/files/freetype2/2.14.1/$FT/download https://download.savannah.gnu.org/releases/freetype/$FT https://mirrors.dotsrc.org/nongnu/freetype/$FT"
+          for URL in $URLS; do
             echo ">>> Probando $URL"
-            if curl -fL --retry 3 --retry-delay 5 -o "/tmp/$FT" "$URL" \
-               && tar -tzf "/tmp/$FT" > /dev/null 2>&1; then
+            if curl -fL --retry 3 --retry-delay 5 -o "/tmp/$FT" "$URL" && tar -tzf "/tmp/$FT" > /dev/null 2>&1; then
               echo "Descarga correcta"
               break
             fi
             rm -f "/tmp/$FT"
           done
           test -f "/tmp/$FT" || { echo "No se pudo bajar freetype"; exit 1; }
-          cp "/tmp/$FT" ~/.buildozer/android/packages/freetype/
+          for D in "$HOME/.buildozer/android/packages/freetype" ".buildozer/android/platform/build-arm64-v8a_armeabi-v7a/packages/freetype"; do
+            mkdir -p "$D"
+            cp "/tmp/$FT" "$D/"
+          done
 
-      - name: Build APK (con reintentos)
+      - name: Build APK (con reintentos y log)
         run: |
           for i in 1 2 3; do
             echo ">>> Intento $i de 3"
-            if yes | buildozer -v android debug; then
+            buildozer -v android debug 2>&1 | tee build_$i.log
+            if [ "${PIPESTATUS[0]}" -eq 0 ]; then
               exit 0
             fi
-            echo "Fallo el intento $i, reintentando en 20s..."
+            echo "Falló el intento $i, reintentando en 20s..."
             sleep 20
           done
           exit 1
+
+      - name: Mostrar los primeros errores reales
+        if: failure()
+        run: |
+          grep -n -m 30 -iE "Traceback|error:|Download failed|FAILED|fatal|No such file" build_1.log || true
+
+      - name: Subir log completo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: build_*.log
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
           name: codequiz-apk
-
-          
           path: bin/*.apk
