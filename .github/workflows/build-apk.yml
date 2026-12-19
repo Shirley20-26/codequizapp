@@ -92,6 +92,10 @@ jobs:
       - name: Apuntar Buildozer al SDK y NDK del runner
         run: |
           # Buildozer ignora ANDROIDSDK/ANDROIDNDK: hay que ponerlos en el spec
+          # Buildozer 1.5.0 busca sdkmanager en tools/bin; el runner lo tiene en cmdline-tools/latest/bin
+          rm -rf "$ANDROIDSDK/tools"
+          ln -s "$ANDROIDSDK/cmdline-tools/latest" "$ANDROIDSDK/tools"
+          test -x "$ANDROIDSDK/tools/bin/sdkmanager"
           sed -i '/^android\.\(sdk_path\|ndk_path\)/d' buildozer.spec
           sed -i "/^\[app\]/a android.sdk_path = $ANDROIDSDK" buildozer.spec
           sed -i "/^\[app\]/a android.ndk_path = $ANDROIDNDK" buildozer.spec
