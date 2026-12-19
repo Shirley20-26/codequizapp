@@ -13,6 +13,8 @@ jobs:
     env:
       ANDROIDSDK: /usr/local/lib/android/sdk
       ANDROIDNDK: /usr/local/lib/android/sdk/ndk/25.1.8937393
+      # Version estable de python-for-android (compatible con NDK 25b y Python 3.11)
+      P4A_REF: v2024.01.21
 
     steps:
       - name: Checkout
@@ -61,7 +63,7 @@ jobs:
         run: |
           # savannah.gnu.org corta las conexiones de los runners de GitHub
           for i in 1 2 3; do
-            git clone --depth 1 https://github.com/kivy/python-for-android.git "$HOME/p4a" && break
+            git clone --depth 1 --branch "$P4A_REF" https://github.com/kivy/python-for-android.git "$HOME/p4a" && break
             rm -rf "$HOME/p4a"; sleep 10
           done
           test -d "$HOME/p4a"
