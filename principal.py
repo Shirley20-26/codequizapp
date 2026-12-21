@@ -12,6 +12,7 @@ from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.screenmanager import FadeTransition, ScreenManager
 from kivy.utils import platform
 
+import diagnostico
 from app import auth, config, fuentes, preguntas, progreso, ventanas
 from app.hilos import en_hilo
 from app.pantallas.admin import PantallaAdmin
@@ -131,6 +132,7 @@ class CodeQuizApp(App):
         raiz.add_widget(self.bolita)
         gestor.bind(current=lambda *_: Clock.schedule_once(lambda _dt: self.actualizar_bolita(gestor), 0.1))
         Clock.schedule_once(lambda _dt: self.actualizar_bolita(gestor), 0.2)
+        Clock.schedule_once(lambda _dt: diagnostico.arranque_ok(), 4)   # ya se ve y funciona: se borra la marca de arranque
         return raiz
 
     def on_pause(self):
