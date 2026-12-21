@@ -1,5 +1,3 @@
-rules_version = '2';
-
 // Reglas de seguridad de CodeQuiz. Se pegan en Firebase > Firestore > Reglas > Publicar.
 // Idea central: cada estudiante SOLO puede leer y escribir SUS datos. Las preguntas las lee
 // cualquiera, pero solo un administrador (documento en /admins/{uid}) puede cambiarlas.
@@ -13,10 +11,6 @@ service cloud.firestore {
     }
     // Todo lo que no esté permitido arriba queda PROHIBIDO por defecto.
     // Topes: el máximo real de puntos por etapa es 4 800 (Universidad) y de medallas 96; aquí hay margen.
-    // ¿Esta cuenta está bloqueada por un administrador? (campo 'bloqueado' en su perfil)
-    function bloqueada(uid) {
-      return get(/databases/$(database)/documents/usuarios/$(uid)).data.get('bloqueado', false) == true;
-    }
     function soloCampos(lista) { return request.resource.data.keys().hasOnly(lista); }
 
     // ---------- Perfil
@@ -35,28 +29,22 @@ service cloud.firestore {
         && request.resource.data.medallas == 0
         && request.resource.data.rol == 'estudiante';
 
-      // El dueño solo cambia sus totales, y solo hacia arriba (con topes razonables) y si no está bloqueado.
-      // Un administrador solo puede bloquear/desbloquear a OTRA persona (campos 'bloqueado' y 'motivo_bloqueo').
-      allow update: if (esDueno(uid) && !bloqueada(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['puntos', 'medallas'])
-          && request.resource.data.puntos is int
-          && request.resource.data.puntos >= resource.data.puntos
-          && request.resource.data.puntos <= 20000
-          && request.resource.data.medallas is int
-          && request.resource.data.medallas >= resource.data.medallas
-          && request.resource.data.medallas <= 150)
-        || (esAdmin() && request.auth.uid != uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bloqueado', 'motivo_bloqueo'])
-          && request.resource.data.bloqueado is bool
-          && request.resource.data.motivo_bloqueo is string
-          && request.resource.data.motivo_bloqueo.size() <= 120);
+      // Solo cambian los totales, y solo hacia arriba (con topes razonables).
+      allow update: if esDueno(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['puntos', 'medallas'])
+        && request.resource.data.puntos is int
+        && request.resource.data.puntos >= resource.data.puntos
+        && request.resource.data.puntos <= 20000
+        && request.resource.data.medallas is int
+        && request.resource.data.medallas >= resource.data.medallas
+        && request.resource.data.medallas <= 150;
 
       allow delete: if false;
 
       // ---------- Progreso por nivel
       match /progreso/{docId} {
         allow read: if esDueno(uid) || esAdmin();
-        allow create, update: if esDueno(uid) && !bloqueada(uid)
+        allow create, update: if esDueno(uid)
           && soloCampos(['fase', 'carrera', 'tema', 'nivel', 'mejor_puntaje', 'mejor_aciertos',
                          'intentos', 'superado', 'vistas'])
           && request.resource.data.fase in ['escuela', 'colegio', 'universidad']
@@ -77,31 +65,13 @@ service cloud.firestore {
     // ---------- Preguntas: las lee cualquiera (también el invitado); las edita solo un admin
     match /preguntas/{id} {
       allow read: if true;
-      allow create, update: if esAdmin()
-        && request.resource.data.keys().hasAll(['id', 'etapa', 'carrera', 'tema', 'nivel', 'pregunta', 'opciones',
-                                                 'correcta', 'explicacion', 'fuente'])
-        && request.resource.data.opciones is list && request.resource.data.opciones.size() == 4
-        && request.resource.data.correcta in [0, 1, 2, 3]
-        && request.resource.data.etapa in ['escuela', 'colegio', 'universidad'];
-      allow delete: if esAdmin();
+      allow write: if esAdmin();
     }
-
-    // ---------- Entradas como invitado: contador por día. Cualquiera puede SUMAR 1; solo un administrador lo lee.
-    // (No se guarda ningún dato de la persona; el único riesgo es que alguien infle el número, nunca ver datos.)
-    match /estadisticas_invitados/{dia} {
-      allow read: if esAdmin();
-      allow create: if dia.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
-        && request.resource.data.keys().hasOnly(['total']) && request.resource.data.total == 1;
-      allow update: if request.resource.data.keys().hasOnly(['total'])
-        && request.resource.data.total == resource.data.total + 1;
+        // ---------- Puntajes: para el Resumen y Estadísticas
+    match /puntajes/{docId} {
+      allow read: if esAdmin() || esDueno(docId);
+      allow create, update: if esDueno(docId);
       allow delete: if false;
-    }
-
-    // ---------- Registro de acciones de los administradores: solo se agrega (nadie lo edita ni lo borra)
-    match /auditoria/{id} {
-      allow read: if esAdmin();
-      allow create: if esAdmin() && request.resource.data.admin == request.auth.uid;
-      allow update, delete: if false;
     }
 
     // ---------- Uso del asistente (contadores anti-abuso): solo los toca el servidor, nunca la app
